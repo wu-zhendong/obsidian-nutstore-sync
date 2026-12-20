@@ -1,6 +1,6 @@
 import type { ModuleScope } from '~/modules/lifecycle'
 import { guardIO } from '~/modules/guard-io'
-import { LlmGatewayClient } from '@nutstore/sso-js'
+import * as ssoJs from '@nutstore/sso-js'
 import { Notice } from 'obsidian'
 import { Subscription, timer } from 'rxjs'
 import {
@@ -166,8 +166,79 @@ function toModelConfig(model: NutstoreLlmGatewayModel): AIModelInput {
 	}
 }
 
+/**
+ * `LlmGatewayClient` was introduced in `@nutstore/sso-js@0.0.9`, which lives
+ * on a private GitHub Packages registry. When the fork is built against the
+ * public `0.0.8` release, fall back to a stub that reports the feature as
+ * unavailable instead of failing to build or load the plugin.
+ */
+interface LlmGatewayClientLike {
+	createDeviceAuthorization(input: { clientId: string }): Promise<{
+		device_code: string
+		user_code: string
+		verification_uri: string
+		interval: number
+		expires_in: number
+	}>
+	createVerificationUrl(input: {
+		verificationUri: string
+		userCode: string
+	}): string
+	getLlmGatewayEndpoints(): {
+		models: string
+		rateLimits: string
+		openaiCompatibleBaseUrl: string
+	}
+	refreshToken(input: { refreshToken: string }): Promise<OAuthTokenResponse>
+	pollDeviceToken(input: { deviceCode: string; userCode: string }): Promise<
+		| { ok: true; data: OAuthTokenResponse }
+		| { ok: false; error: { code: string; message: string } }
+	>
+	cancelDeviceAuthorization(input: { deviceCode: string }): Promise<void>
+}
+
+const GATEWAY_UNSUPPORTED_MESSAGE =
+	'坚果云 LLM Gateway 不可用：当前构建使用的是 @nutstore/sso-js 0.0.8，未包含 LlmGatewayClient。请改用其它 AI 服务商。'
+
+class UnsupportedLlmGatewayClient implements LlmGatewayClientLike {
+	createDeviceAuthorization(): Promise<never> {
+		return Promise.reject(new Error(GATEWAY_UNSUPPORTED_MESSAGE))
+	}
+
+	createVerificationUrl(): never {
+		throw new Error(GATEWAY_UNSUPPORTED_MESSAGE)
+	}
+
+	getLlmGatewayEndpoints(): never {
+		throw new Error(GATEWAY_UNSUPPORTED_MESSAGE)
+	}
+
+	refreshToken(): Promise<never> {
+		return Promise.reject(new Error(GATEWAY_UNSUPPORTED_MESSAGE))
+	}
+
+	pollDeviceToken(): Promise<never> {
+		return Promise.reject(new Error(GATEWAY_UNSUPPORTED_MESSAGE))
+	}
+
+	cancelDeviceAuthorization(): Promise<never> {
+		return Promise.reject(new Error(GATEWAY_UNSUPPORTED_MESSAGE))
+	}
+}
+
+type LlmGatewayClientCtor = new (options: {
+	fetcher: typeof fetch
+}) => LlmGatewayClientLike
+
+const LlmGatewayClient: LlmGatewayClientCtor =
+	(
+		ssoJs as unknown as {
+			LlmGatewayClient?: LlmGatewayClientCtor
+		}
+	).LlmGatewayClient ?? UnsupportedLlmGatewayClient
+
 export default class NutstoreLlmGatewayService extends BaseService {
-	private readonly client: LlmGatewayClient
+	private readonly client: LlmGatewayClientLike
 	private refreshSubscription: Subscription | null = null
 	private authorizationPollingSubscription: Subscription | null = null
 

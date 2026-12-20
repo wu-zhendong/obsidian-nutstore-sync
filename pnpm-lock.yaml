@@ -43,8 +43,8 @@ importers:
         specifier: ^1.31.0
         version: 1.32.1(@cfworker/json-schema@4.1.1)(supports-color@8.1.1)(zod@4.6.7)
       '@nutstore/sso-js':
-        specifier: ^0.0.9
-        version: 0.0.9
+        specifier: 0.0.8
+        version: 0.0.8
       '@solid-primitives/i18n':
         specifier: ^2.2.1
         version: 2.2.1(solid-js@1.9.17)
@@ -1131,8 +1131,8 @@ packages:
   '@nodable/entities@3.0.0':
     resolution: {integrity: sha512-8L9xFeTYKhm49xfIypoe2W5wV1m/3Z58kT+7kR9A8OyFxcPduI4VmxaUMQyKYrRjUoLLSXv6EKKID5Tvj9cUVw==}
 
-  '@nutstore/sso-js@0.0.9':
-    resolution: {integrity: sha512-2yPVymjoqvYShUIJTv/McZWnRJ0RuRAw0rX8NjPmaXbRLoodbpTd2wgzLGY/UnaVCJ4d1xMIV/TzsZ2clSuuDg==, tarball: https://npm.pkg.github.com/download/@nutstore/sso-js/0.0.9/95d4a8e1fa155d3451efc594efaa9c25d55bd563}
+  '@nutstore/sso-js@0.0.8':
+    resolution: {integrity: sha512-mby3hzfVuE0Ch/nbe/PsvoR5h4bHHHSHTOycDDOLGrbFqO1mTn7L5LcvaPHskjBHxCeN2Y3PotOZOJiy5eRZmQ==}
 
   '@parcel/watcher-android-arm64@2.5.1':
     resolution: {integrity: sha512-KF8+j9nNbUN8vzOFDpRMsaKBHZ/mcjEjMToVMJOhTozkDonQFFrRcfdLWn6yWKCmJKmdVxSgHiYvTCef4/qcBA==}
@@ -5849,7 +5849,7 @@ snapshots:
 
   '@nodable/entities@3.0.0': {}
 
-  '@nutstore/sso-js@0.0.9': {}
+  '@nutstore/sso-js@0.0.8': {}
 
   '@parcel/watcher-android-arm64@2.5.1':
     optional: true
