@@ -15,6 +15,8 @@ import { isSub } from '~/utils/is-sub'
 import { stdRemotePath } from '~/utils/std-remote-path'
 import { isSyncCacheLocalPath } from '~/utils/sync-cache-file'
 import { getNutstoreDavEndpoint } from '~/utils/nutstore-endpoints'
+import { isS3Storage } from '~/storage/s3/s3-config'
+import { S3Traversal } from '~/utils/traverse-s3'
 import {
 	ResumableWebDAVTraversal,
 	type WebDAVTraversalProgress,
@@ -41,20 +43,30 @@ export class NutstoreFileSystem implements AbstractFileSystem {
 	) {}
 
 	async walk() {
-		const traversal = new ResumableWebDAVTraversal({
-			settings: this.options.settings,
-			token: this.options.token,
-			remoteBaseDir: this.options.remoteBaseDir,
-			kvKey: await getTraversalWebDAVDBKey(
-				this.options.remoteAccountId,
-				getNutstoreDavEndpoint(this.options.settings),
-				this.options.remoteBaseDir,
-			),
-			saveInterval: 1,
-			onProgress: this.options.onTraversalProgress,
-			throwIfCancelled: this.options.throwIfCancelled,
-		})
-		const traversedStats = await traversal.traverse()
+		let traversedStats
+		if (isS3Storage(this.options.settings)) {
+			traversedStats = await new S3Traversal({
+				settings: this.options.settings,
+				remoteBaseDir: this.options.remoteBaseDir,
+				onProgress: this.options.onTraversalProgress,
+				throwIfCancelled: this.options.throwIfCancelled,
+			}).traverse()
+		} else {
+			const traversal = new ResumableWebDAVTraversal({
+				settings: this.options.settings,
+				token: this.options.token,
+				remoteBaseDir: this.options.remoteBaseDir,
+				kvKey: await getTraversalWebDAVDBKey(
+					this.options.remoteAccountId,
+					getNutstoreDavEndpoint(this.options.settings),
+					this.options.remoteBaseDir,
+				),
+				saveInterval: 1,
+				onProgress: this.options.onTraversalProgress,
+				throwIfCancelled: this.options.throwIfCancelled,
+			})
+			traversedStats = await traversal.traverse()
+		}
 
 		if (traversedStats.length === 0) {
 			return []

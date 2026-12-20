@@ -3,6 +3,8 @@ import { XMLParser } from 'fast-xml-parser'
 import { basename, join } from 'path-browserify'
 import { FileStat } from 'webdav'
 import type { NutstoreSettings } from '~/settings'
+import { getS3ClientConfig, isS3Storage } from '~/storage/s3/s3-config'
+import { listS3Directory } from '~/storage/s3/s3-webdav-client'
 import { is503Error } from '~/utils/is-503-error'
 import logger from '~/utils/logger'
 import { getNutstoreDavEndpoint } from '~/utils/nutstore-endpoints'
@@ -59,6 +61,12 @@ export async function getDirectoryContents(
 	path: string,
 	throwIfCancelled?: () => void,
 ): Promise<FileStat[]> {
+	if (isS3Storage(settings)) {
+		throwIfCancelled?.()
+		const items = await listS3Directory(getS3ClientConfig(settings), path)
+		throwIfCancelled?.()
+		return items
+	}
 	const contents: FileStat[] = []
 	const davEndpoint = getNutstoreDavEndpoint(settings)
 	const serverBase = new URL(davEndpoint).pathname

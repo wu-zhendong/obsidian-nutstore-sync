@@ -43,6 +43,17 @@ Nutstore Sync 是面向坚果云用户的 Obsidian 同步插件，支持桌面�
 > [!IMPORTANT]
 > 首次同步前请备份 Vault。带有“覆盖”或“还原”含义的镜像策略可能删除另一端独有的文件。
 
+### 🪣 S3 兼容对象存储（可选后端）
+
+除了坚果云 WebDAV，本 fork 还支持把同步目标切换到任意 S3 兼容对象存储（AWS S3、Cloudflare R2、腾讯云 COS、MinIO 等），同步策略、冲突处理、过滤规则与 AI 功能保持不变。
+
+1. 打开插件设置 → **账号**，将 **存储服务** 切换为 **S3 兼容对象存储**。
+2. 填写 **Endpoint**、**Region**（Cloudflare R2 填 `auto`）、**Bucket**、**Access Key ID**、**Secret Access Key**；可选填写 **Key 前缀**。
+3. 自建服务（如 MinIO）通常需要开启 **使用 Path-Style 访问**；AWS S3 与 R2 保持关闭即可。
+4. 点击 **检查连接**，看到“S3 连接成功”即可按原有流程同步。
+
+> 对象实际存放在 `Key 前缀 + 远程目录`（远程目录默认为仓库名称）之下。请求使用 AWS Signature V4 签名，密钥仅保存在本地插件配置中；S3 后端每次同步都会完整列举远端对象，不使用坚果云的增量 Delta 接口。
+
 ### 🔄 按你的方式同步
 
 | 同步策略               | 行为                                             | 适合场景                   |
@@ -146,6 +157,17 @@ Nutstore Sync is an Obsidian plugin for syncing a vault with Nutstore on desktop
 
 > [!IMPORTANT]
 > Back up your vault before the first sync. Mirror policies that override or revert changes may delete files that exist on only one side.
+
+### 🪣 S3-Compatible Object Storage (Optional Backend)
+
+In addition to Nutstore WebDAV, this fork can sync with any S3-compatible object storage (AWS S3, Cloudflare R2, Tencent COS, MinIO, etc.) while keeping sync policies, conflict handling, filters and AI features unchanged.
+
+1. Open plugin settings → **Account** and switch **Storage provider** to **S3-compatible storage**.
+2. Fill in **Endpoint**, **Region** (use `auto` for Cloudflare R2), **Bucket**, **Access Key ID** and **Secret Access Key**; **Key prefix** is optional.
+3. Self-hosted services such as MinIO usually need **Use path-style requests**; keep it off for AWS S3 and R2.
+4. Click **Check connection**; once it reports success, sync as usual.
+
+> Objects are stored under `key prefix + remote directory` (the remote directory defaults to the vault name). Requests are signed with AWS Signature V4 and credentials stay in local plugin settings. The S3 backend performs a full object listing on every sync instead of using Nutstore's incremental Delta API.
 
 ### 🔄 Sync Your Way
 

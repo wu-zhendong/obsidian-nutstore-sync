@@ -30,3 +30,6 @@ dist
 styles.css
 main.js
 /.cache
+
+# local deployment backups
+.backup-*/

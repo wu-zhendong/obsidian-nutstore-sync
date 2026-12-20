@@ -3,6 +3,48 @@
 		"filenameUnsupportedChars": "文件 {{path}} 包含不支持的字符：{{chars}}"
 	},
 	"settings": {
+		"storageProvider": {
+			"name": "存储服务",
+			"desc": "选择同步使用的远端存储服务：坚果云（WebDAV）或任意 S3 兼容对象存储",
+			"nutstore": "坚果云（WebDAV）",
+			"s3": "S3 兼容对象存储"
+		},
+		"s3": {
+			"endpoint": {
+				"name": "Endpoint",
+				"desc": "S3 兼容服务的访问地址，支持 AWS S3、Cloudflare R2、腾讯云 COS、MinIO 等",
+				"placeholder": "例如 https://s3.amazonaws.com 或 https://<accountid>.r2.cloudflarestorage.com"
+			},
+			"region": {
+				"name": "Region",
+				"desc": "存储桶所在区域；Cloudflare R2 请填写 auto，AWS S3 例如 us-east-1",
+				"placeholder": "例如 us-east-1 或 auto"
+			},
+			"bucket": {
+				"name": "Bucket",
+				"desc": "用于存放同步数据的存储桶名称",
+				"placeholder": "例如 my-obsidian-vault"
+			},
+			"accessKeyId": {
+				"name": "Access Key ID",
+				"desc": "对象存储的 Access Key ID",
+				"placeholder": "输入 Access Key ID"
+			},
+			"secretAccessKey": {
+				"name": "Secret Access Key",
+				"desc": "对象存储的 Secret Access Key，仅保存在本地插件配置中",
+				"placeholder": "输入 Secret Access Key"
+			},
+			"prefix": {
+				"name": "Key 前缀",
+				"desc": "可选。所有同步对象都存放在该前缀之下，留空表示存储桶根目录。对象实际位于 前缀 + 远程目录（默认是仓库名称）之下",
+				"placeholder": "例如 obsidian/my-vault"
+			},
+			"forcePathStyle": {
+				"name": "使用 Path-Style 访问",
+				"desc": "开启后以 endpoint/bucket 的路径形式访问。MinIO 或部分自建 S3 服务通常需要开启；AWS S3、R2 一般保持关闭"
+			}
+		},
 		"modules": {
 			"heading": "模块开关",
 			"sync": "启用同步模块",
@@ -31,9 +73,11 @@
 		},
 		"checkConnection": {
 			"name": "检查连接",
-			"desc": "点击检查 WebDAV 连接",
+			"desc": "点击检查远端存储连接",
 			"success": "WebDAV 连接成功",
 			"failure": "WebDAV 连接失败",
+			"s3Success": "S3 连接成功",
+			"s3Failure": "S3 连接失败",
 			"successButton": "连接成功 ✓",
 			"failureButton": "连接失败 ×"
 		},

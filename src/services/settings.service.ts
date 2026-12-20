@@ -23,6 +23,10 @@ import {
 	type NutstoreLocalSettings,
 	type NutstoreSettings,
 } from '~/settings'
+import {
+	normalizeS3Settings,
+	normalizeStorageProvider,
+} from '~/storage/s3/s3-config'
 import { ConflictStrategy } from '~/sync/tasks/conflict-resolve.task'
 import { DEFAULT_MOBILE_APP_DOWNLOAD_FILE_CHUNK_SIZE } from '~/utils/download-chunk-size'
 import { migrateLegacyFilterRules } from '~/utils/glob-match'
@@ -74,6 +78,10 @@ export default class SettingsService extends BaseService {
 			ai: legacyAiModule,
 		}
 		this.plugin.settings = Object.assign({}, DEFAULT_SETTINGS, syncedSettings)
+		this.plugin.settings.storageProvider = normalizeStorageProvider(
+			storedSettings.storageProvider,
+		)
+		this.plugin.settings.s3 = normalizeS3Settings(storedSettings.s3)
 		if (
 			storedSettings?.conflictStrategy !== undefined &&
 			!Object.values(ConflictStrategy).includes(storedSettings.conflictStrategy)

@@ -23,6 +23,11 @@ import { ConflictStrategy } from '~/sync/tasks/conflict-resolve.task'
 import { DEFAULT_MOBILE_APP_DOWNLOAD_FILE_CHUNK_SIZE } from '~/utils/download-chunk-size'
 import { GlobFilterRule } from '~/utils/glob-match'
 import { toggleClassTokens } from '~/utils/class-tokens'
+import {
+	DEFAULT_S3_SETTINGS,
+	type S3StorageSettings,
+	type StorageProvider,
+} from '~/storage/s3/s3-config'
 import AccountSettings from './sync/account'
 import AISettings from './ai/settings'
 import AIPreferencesSettings from './ai/preferences'
@@ -137,6 +142,9 @@ export function getSyncPolicyNameI18nKey(
 }
 
 export interface NutstoreSettings {
+	/** Remote storage backend. Existing installs default to Nutstore WebDAV. */
+	storageProvider: StorageProvider
+	s3: S3StorageSettings
 	account: string
 	credential: string
 	nutstoreEnterpriseBaseUrl: string
@@ -190,6 +198,8 @@ function exclude(expr: string): GlobFilterRule {
 }
 
 export const DEFAULT_SETTINGS: NutstoreSettings = {
+	storageProvider: 'nutstore',
+	s3: { ...DEFAULT_S3_SETTINGS },
 	account: '',
 	credential: '',
 	nutstoreEnterpriseBaseUrl: '',

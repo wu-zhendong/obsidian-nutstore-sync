@@ -13,6 +13,7 @@ import { shouldUseRemoteTraversalCache } from '~/utils/config-dir-rules'
 import { getTraversalWebDAVDBKey } from '~/utils/get-db-key'
 import globalLogger from '~/utils/logger'
 import { getNutstoreDavEndpoint } from '~/utils/nutstore-endpoints'
+import { isS3Storage } from '~/storage/s3/s3-config'
 import { stdRemotePath } from '~/utils/std-remote-path'
 import {
 	getRemoteSyncCacheDirPath,
@@ -38,7 +39,7 @@ export default class CacheServiceV1 extends BaseService {
 	async restoreRemoteTraversalCacheIfMissing(
 		logger: SyncLogger = globalLogger,
 	): Promise<boolean> {
-		if (!this.remoteTraversalCacheEnabled) {
+		if (!this.remoteTraversalCacheEnabled || isS3Storage(this.plugin.settings)) {
 			return false
 		}
 
@@ -97,7 +98,7 @@ export default class CacheServiceV1 extends BaseService {
 		logger: SyncLogger = globalLogger,
 		isCancelled: () => boolean = () => false,
 	): Promise<boolean> {
-		if (!this.remoteTraversalCacheEnabled) {
+		if (!this.remoteTraversalCacheEnabled || isS3Storage(this.plugin.settings)) {
 			return false
 		}
 

@@ -18,6 +18,11 @@ import {
 	NutstoreSettings,
 	NutstoreSettingTab,
 } from './settings'
+import {
+	getS3RemoteIdentity,
+	isS3Configured,
+	isS3Storage,
+} from './storage/s3/s3-config'
 import { decryptOAuthResponse } from './utils/decrypt-ticket-response'
 import { stdRemotePath } from './utils/std-remote-path'
 import { SyncModule } from './modules/sync-module'
@@ -97,6 +102,10 @@ export default class NutstorePlugin extends Plugin {
 	}
 
 	async getToken() {
+		if (isS3Storage(this.settings)) {
+			// S3 requests are signed per request; no session token is needed.
+			return ''
+		}
 		let token
 		if (this.settings.loginMode === 'sso') {
 			let oauth
@@ -113,6 +122,9 @@ export default class NutstorePlugin extends Plugin {
 	}
 
 	async getRemoteAccountId() {
+		if (isS3Storage(this.settings)) {
+			return getS3RemoteIdentity(this.settings)
+		}
 		if (this.settings.loginMode === 'sso') {
 			return (await this.getDecryptedOAuthInfo()).username.trim()
 		}
@@ -124,6 +136,9 @@ export default class NutstorePlugin extends Plugin {
 	 * @returns true 表示配置完整，false 表示未配置或配置不完整
 	 */
 	isAccountConfigured(): boolean {
+		if (isS3Storage(this.settings)) {
+			return isS3Configured(this.settings.s3)
+		}
 		if (this.settings.loginMode === 'sso') {
 			// SSO 模式：检查是否有 OAuth 响应数据
 			return (

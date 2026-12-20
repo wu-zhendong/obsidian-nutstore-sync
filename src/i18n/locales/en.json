@@ -3,6 +3,48 @@
 		"filenameUnsupportedChars": "File {{path}} contains unsupported characters: {{chars}}"
 	},
 	"settings": {
+		"storageProvider": {
+			"name": "Storage provider",
+			"desc": "Choose the remote storage backend: Nutstore (WebDAV) or any S3-compatible object storage",
+			"nutstore": "Nutstore (WebDAV)",
+			"s3": "S3-compatible storage"
+		},
+		"s3": {
+			"endpoint": {
+				"name": "Endpoint",
+				"desc": "Endpoint URL of the S3-compatible service, such as AWS S3, Cloudflare R2, Tencent COS or MinIO",
+				"placeholder": "e.g. https://s3.amazonaws.com or https://<accountid>.r2.cloudflarestorage.com"
+			},
+			"region": {
+				"name": "Region",
+				"desc": "Bucket region. Use auto for Cloudflare R2; e.g. us-east-1 for AWS S3",
+				"placeholder": "e.g. us-east-1 or auto"
+			},
+			"bucket": {
+				"name": "Bucket",
+				"desc": "Name of the bucket that stores synced data",
+				"placeholder": "e.g. my-obsidian-vault"
+			},
+			"accessKeyId": {
+				"name": "Access Key ID",
+				"desc": "Access Key ID of the object storage account",
+				"placeholder": "Enter Access Key ID"
+			},
+			"secretAccessKey": {
+				"name": "Secret Access Key",
+				"desc": "Secret Access Key of the object storage account, stored only in local plugin settings",
+				"placeholder": "Enter Secret Access Key"
+			},
+			"prefix": {
+				"name": "Key prefix",
+				"desc": "Optional. All synced objects live under this prefix; leave empty for the bucket root. Objects are actually stored under prefix + remote directory (the vault name by default)",
+				"placeholder": "e.g. obsidian/my-vault"
+			},
+			"forcePathStyle": {
+				"name": "Use path-style requests",
+				"desc": "Access objects via endpoint/bucket paths. Usually needed for MinIO or self-hosted S3 services; keep it off for AWS S3 and R2"
+			}
+		},
 		"modules": {
 			"heading": "Module switches",
 			"sync": "Enable synchronization",
@@ -26,9 +68,11 @@
 		},
 		"checkConnection": {
 			"name": "Check connection",
-			"desc": "Click to check WebDAV connection",
+			"desc": "Click to check the remote storage connection",
 			"success": "WebDAV connection successful",
 			"failure": "WebDAV connection failed",
+			"s3Success": "S3 connection successful",
+			"s3Failure": "S3 connection failed",
 			"successButton": "Connected ✓",
 			"failureButton": "Failed ×"
 		},
